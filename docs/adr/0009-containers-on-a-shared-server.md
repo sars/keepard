@@ -31,12 +31,14 @@ household's data inside a stack this repository does not control.
 **HTTPS comes from a third stack, the edge, that belongs to neither project.**
 Only one process can bind ports 80 and 443. Today that is the other project's
 Caddy, which would make this project's domain a line in that project's
-configuration. Instead `deploy/edge/` holds a Caddy of its own on a Docker
+configuration. Instead the edge stack holds a Caddy of its own on a Docker
 network named `edge`; each project joins that network under a distinct alias
 and gets one site block. The other project's Caddy moves into it when this
 project arrives, keeping its certificate volume so nothing is re-issued. The
-edge stack lives in this repository for now because this is the project that
-needed it; it holds no address — hostnames come from a `.env` on the server.
+edge stack lived in this repository (`deploy/edge/`) because this is the project
+that needed it; since 21 October 2026 it is the `hlyna/` folder of the `edge`
+repository, one folder per server, because a second server got an edge of its own.
+It holds no address — hostnames come from a `.env` on the server.
 
 **The host keeps the timers.** Scheduled imports, exchange rates, reports and
 the weekly assets snapshot stay systemd timers on the host, with their per-bank

@@ -1,5 +1,5 @@
 # Server-side override: joins the dashboard and the showcase to the shared
-# `edge` network that the proxy stack in deploy/edge creates, under names no
+# `edge` network of the host's proxy stack (the `edge` repository, hlyna/), under names no
 # other project's stack uses. The proxy reaches them as private-finances:3300
 # and private-finances-showcase:3301.
 #

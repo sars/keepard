@@ -270,7 +270,7 @@ root there.
    ```
 
 6. **The name.** An A record for the demo name pointing at the host. Then in
-   `/opt/edge`: `PF_DEMO_DOMAIN` in `.env`, the Caddyfile from `deploy/edge/`,
+   `/opt/edge`: `PF_DEMO_DOMAIN` in `.env`, the Caddyfile from the `edge` repository (`hlyna/`),
    then — because Caddy reads `.env` at container start, not at reload —
    `docker compose run --rm caddy caddy validate --config /etc/caddy/Caddyfile`
    and `docker compose up -d`. Recreating Caddy costs every site on the host a

@@ -11,7 +11,7 @@ is described in [running](running.md) and survives only as the showcase's host.
 | Piece | State |
 | --- | --- |
 | `Dockerfile`, `compose.yaml`, `deploy/compose.edge.yaml` | written; built and started in CI by the Container workflow |
-| `deploy/edge/` (the proxy stack) | **running since 17 October 2026** in `/opt/edge`: it serves both projects, obtained the dashboard's certificate from Let's Encrypt within a minute, and the other project's site was unreachable for four seconds during the handover plus six during its one restart |
+| the proxy stack (`hlyna/` in the `edge` repository; here as `deploy/edge/` until 21 October 2026) | **running since 17 October 2026** in `/opt/edge`: it serves both projects, obtained the dashboard's certificate from Let's Encrypt within a minute, and the other project's site was unreachable for four seconds during the handover plus six during its one restart |
 | `deploy/containers/` (host units for the timers) | **installed at the cutover, 17 October 2026**: the eleven timers fire and the backup service succeeds |
 | `deploy/container-release.sh` and `container-release-remote.sh` | **in use**: the first real run deployed a0bd82a9, the second rolled itself back as designed, the third deployed 42767990; the server side is still rehearsed in CI on every change |
 | Backup through the container (`scripts/backup.sh` with `BACKUP_DATABASE_VIA=compose`, `deploy/containers/private-finances-backup.service`) | **running daily on the container host since 17 October 2026**, proven as a service after its first run failed for the working-directory reason below; still exercised in CI ([backups](backups.md)) |
@@ -72,7 +72,7 @@ folder.
 
 ## The edge
 
-`deploy/edge/compose.yaml` runs one Caddy that owns ports 80 and 443 on the
+The edge stack (`hlyna/compose.yaml` in the `edge` repository) runs one Caddy that owns ports 80 and 443 on the
 Docker network `edge`, which is created once by hand and belongs to the host.
 `deploy/compose.edge.yaml` is the override that joins the dashboard and the
 showcase to it under the aliases `private-finances` and
@@ -81,7 +81,7 @@ showcase to it under the aliases `private-finances` and
 the application checks it against `PUBLIC_ORIGIN`. The showcase's name is
 proxied to `private-finances-showcase:3301` and marked `noindex`; the demo
 asks for a sign-in of its own, so the edge adds no password. Both hostnames
-come from `deploy/edge/.env` on the server, which Caddy reads at container
+come from `/opt/edge/.env` on the server, which Caddy reads at container
 start: a change there is applied with `docker compose up -d`, not with a
 reload. On the server the stack is started with both files through
 `COMPOSE_FILE` in `/opt/private-finances/.env`.
@@ -91,7 +91,7 @@ with only the upstream renamed, and the edge Caddy mounts that project's
 certificate, config and media volumes under their old names, so nothing is
 re-issued and its access log continues. Who owns what, the takeover sequence
 with its seconds of downtime, and the rollback are in
-[the edge README](../deploy/edge/README.md). The other project's side — its
+`hlyna/README.md` of the `edge` repository. The other project's side — its
 `caddy` service removed, its app joined to `edge` as `hlyna` — is prepared as
 a commit in that repository and is deployed only with the owner, as that
 repository's rules require.

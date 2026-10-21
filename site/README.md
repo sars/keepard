@@ -8,7 +8,7 @@ third-party requests except the GitHub API call that fills in the star count.
 
 On the container host, in a container of its own: `deploy/site/compose.yaml`
 runs a small Caddy that serves `/opt/keepard-site/current` read-only on the
-`edge` network, and the edge proxy (`deploy/edge/Caddyfile`) answers for
+`edge` network, and the edge proxy (`hlyna/Caddyfile` in the `edge` repository) answers for
 keepard.com, redirects www.keepard.com to it, and holds the certificate. The
 page shares nothing with the application or the showcase.
 

@@ -181,7 +181,7 @@ name, and no other port.
 
 ## 7. HTTPS: the edge proxy
 
-[`deploy/edge`](../deploy/edge/README.md) is the proxy stack the original
+The `hlyna/` folder of the `edge` repository is the proxy stack the original
 server runs. **It is shared there with another project and cannot be used
 unchanged:** its `Caddyfile` carries that project's site blocks, and its
 `compose.yaml` mounts three external volumes named after that project, which
@@ -190,7 +190,7 @@ do not exist on your server, so `docker compose up` there fails. To use it:
 1. Point the A record for `finances.example.com` (and, for the showcase, its
    own name) at the server, and wait until it resolves. Caddy asks Let's
    Encrypt for a certificate only once it does.
-2. `sudo cp -r /opt/private-finances/deploy/edge /opt/edge`.
+2. Copy that folder to `/opt/edge` on your server.
 3. In `/opt/edge/Caddyfile`, delete the other project's section, from its
    `# ---- Hlyna` heading to the end of the file, and the showcase block if
    you will not run the showcase.
