@@ -1,5 +1,5 @@
 # The Keepard landing page: the static files of site/, served by a small Caddy
-# of its own on the `edge` network. The edge proxy (deploy/edge) holds
+# of its own on the `edge` network. The edge proxy (the `edge` repository, hlyna/) holds
 # keepard.com and its certificate and forwards here, so this container has no
 # port on the host and shares nothing with the application or the showcase.
 #

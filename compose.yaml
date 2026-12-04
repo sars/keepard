@@ -2,8 +2,8 @@
 # own PostgreSQL, the Telegram worker, the showcase (the invented household the
 # public article is photographed against), and a `worker` service that the
 # host's systemd timers run for the scheduled jobs. Nothing is published beyond the
-# loopback interface; HTTPS comes from the separate edge stack in deploy/edge,
-# joined through deploy/compose.edge.yaml.
+# loopback interface; HTTPS comes from the host's separate edge stack (the `edge` repository,
+# folder hlyna/), joined through deploy/compose.edge.yaml.
 #
 # Configuration and credentials stay on the host under PF_CONFIG_DIR
 # (/etc/private-finances, as on the systemd deployment) and are mounted

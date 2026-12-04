@@ -37,7 +37,7 @@ Three rules that apply to every file:
 - **`backup.env`** is read by the host's backup unit, not by Compose. Its
   variables are in [backups](../../docs/backups.md#on-the-container-host).
 - **The proxy's `.env`** (`PF_DOMAIN`, `PF_DEMO_DOMAIN`) belongs to the
-  separate edge stack: [`deploy/edge/.env.example`](../edge/.env.example).
+  separate edge stack: `hlyna/.env.example` in the `edge` repository.
 - **Schedule markers** under `/etc/private-finances/schedules/` decide which
   bank imports run: [scheduling](../../docs/scheduling.md).
 
