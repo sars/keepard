@@ -104,6 +104,16 @@ Before invoking the CLI, the runner exclusively creates
 transient/rate-limit failure removes it. Auth, consent, schema, incomplete,
 configuration, unrecognized output, timeout or interruption leaves it in place.
 Subsequent firings do not invoke that connector. Other instances are unaffected.
+
+What counts as transient: a connection that never got an answer, an HTTP 5xx,
+and a 4xx whose body carries Enable Banking's `ASPSP_ERROR` — the bank behind
+Enable Banking failed, not our request. Any other 4xx is read as a fault and
+latches. `ASPSP_ERROR` joined the transient list after Swedbank on 23 November
+2026: one such 400 on an account's details latched the connection, and it
+stayed stopped for eleven days with a valid approval. A transient failure is
+retried an hour later, then three hours, then daily, and never latches; one that
+keeps repeating still reaches the Problems list once the bank has been silent
+long enough.
 No child stdout/stderr is forwarded; journal events contain only the allowlisted
 instance and scheduler result. The database retains the existing sanitized sync
 failure status. A timeout may leave a job lease until its normal expiry.

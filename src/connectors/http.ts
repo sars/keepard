@@ -21,6 +21,19 @@ export type RequestObserver = (event: {
   reason?: string;
 }) => void;
 
+/**
+ * Refusal codes that mean the bank behind Enable Banking failed, not that our
+ * request was wrong. Enable Banking answers them with a 4xx, which on its own
+ * reads as a permanent fault and latches the connection for a person; the
+ * failure is the bank's, though, and is retried like a 5xx on the transient
+ * backoff (an hour, three, then daily) instead.
+ *
+ * Swedbank, 23 November 2026: one `ASPSP_ERROR` beside a 400 on an account's
+ * details latched the import, and it stayed stopped for eleven days with a
+ * valid approval. Only codes seen from a real bank belong here.
+ */
+const BANK_SIDE_FAILURES = new Set(['ASPSP_ERROR']);
+
 /** How much of a refusal's body is read while looking for its code. */
 const REASON_BODY_BYTES = 4096;
 
@@ -149,7 +162,7 @@ export function requester(
               ),
             );
           }
-          if (response.status >= 500)
+          if (response.status >= 500 || BANK_SIDE_FAILURES.has(reason ?? ''))
             throw refused(new ConnectorError('transient'));
           throw refused(new ConnectorError('schema'));
         }

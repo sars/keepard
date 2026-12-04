@@ -76,6 +76,10 @@ never a sentence or an identifier. The `message` and `detail` fields are never
 read; a body that is empty, is not JSON, or is longer than the bound gives no
 reason at all. The body goes nowhere else — not to stderr, not to the error
 the import raises — and the run screen shows the reason beside the error code.
+The reason also decides one classification: a 4xx carrying `ASPSP_ERROR` is
+recorded as `transient` rather than `schema`, because it is the bank's failure
+and is retried on the backoff instead of latching
+([scheduling](scheduling.md), "Failures and disablement").
 
 Every request is reported, not only the refused ones. The first version of this
 reported failures alone, which made a healthy run look as though it had asked
