@@ -26,7 +26,28 @@ leaving nothing of the project there; details in [containers](containers.md). Ev
 below the next entry about `deploy/release.sh` and the systemd host describes
 the deployment before the move.
 
-**97ed85c85ec1da0bdafe0e0cff65d90c63352a02**, live since October 21, 2026 at
+**1a85e49d8076f828f2d0531ee0bb9a418018f070**, live since December 4, 2026 at
+schema version 68, deployed with `deploy/container-release.sh` from 1a85e49:
+`app`, `db`, `showcase` and the Telegram worker running, 5,043 transactions at
+verification, no migration. It carries PR #196, which removes `deploy/edge/`
+now that the proxy stack lives in the `edge` repository (folder `hlyna/`); the
+compose files change only in comments, and the proxy kept running from
+`/opt/edge` untouched. Verified after the switch: both public names answer
+(`/health/ready` with the new release, the demo's `/health/live` with 200),
+all seven import timers are back, no unit has failed and no bank is latched.
+
+**7224064b75590234ea309a01f775dd1d4380e45c**, superseded December 4, 2026,
+live from earlier that evening at schema version 68, deployed with
+`deploy/container-release.sh` from 7224064, 5,043 transactions at
+verification, no migration. It carries PR #195: a 4xx whose refusal code is
+`ASPSP_ERROR` is retried on the transient backoff instead of latching the
+connection (the dated entry below). Started after the Swedbank run it was
+waiting on had finished, with no import in flight; the switch went through at
+the first attempt. Verified after the switch: `/health/ready` reports the new
+release, all seven import timers are back, no failed unit and no latch.
+
+**97ed85c85ec1da0bdafe0e0cff65d90c63352a02**, superseded December 4, 2026,
+live from October 21, 2026 at
 schema version 68, deployed with `deploy/container-release.sh` from 5d983ce:
 `app`, `db`, `showcase` and the Telegram worker running, 4,494 transactions at
 verification, no migration. It carries PR #189, "Retry import" for a stopped
@@ -40,9 +61,10 @@ The release was started as a Monobank import ended, so the pause found no
 worker running and the switch went through at the first attempt. Verified
 after the switch: the public name answers `/health/ready` with the new
 release, all seven import timers are back with no failed unit and no latch,
-and the imports that fired in the following half hour succeeded. Not yet
-verified: a real timer run consuming the marker; the first latched bank will
-show that.
+and the imports that fired in the following half hour succeeded. A real
+timer run consuming the marker was verified on December 4, 2026: the owner
+pressed "Retry import" on Swedbank at 19:19, and the 19:40 run lifted the
+latch, consumed the marker and imported successfully.
 
 **aaf9f2c2c5329a27ad44c334226e427b9282badd**, superseded October 21, 2026,
 live from earlier that day at
@@ -1468,9 +1490,9 @@ as `transient`, exactly like a 5xx: retried an hour later, then three hours,
 then daily, never latched. A bank that keeps failing still reaches the Problems
 list once it has been silent too long. Every other 4xx still latches. Two tests
 in `test/import-runs.test.ts` hold both sides; `tsc` and that file's 23 tests
-pass locally. Implemented and tested; not yet released. The Swedbank latch
-from 23 November is still in place on the server and needs one press of
-"Retry import" on Bank connections — the release does not lift it.
+pass locally, and CI passed on the PR and on the merge. Released the same
+evening as 7224064. The Swedbank latch from 23 November was lifted separately
+by the owner pressing "Retry import"; the 19:40 run that followed succeeded.
 
 # A refused request now records the bank's own code — October 21, 2026
 
