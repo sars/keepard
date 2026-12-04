@@ -387,6 +387,45 @@ test('a reason that is not a bare code is dropped whole, never stripped', async 
   assert.ok(!('reason' in seen[0]!));
 });
 
+test('a 400 the bank itself caused is transient, not a fault to latch on', async () => {
+  // Swedbank, 23 November 2026: one ASPSP_ERROR beside a 400 on an account's
+  // details latched the import for eleven days with a valid approval.
+  const seen: { status?: number; code?: string; reason?: string }[] = [];
+  const ask = requester(
+    'https://api.enablebanking.com',
+    0,
+    async () =>
+      new Response(
+        JSON.stringify({ error: 'ASPSP_ERROR', message: 'Bank error' }),
+        { status: 400, headers: { 'content-type': 'application/json' } },
+      ),
+    (event) => seen.push(event),
+  );
+  await assert.rejects(ask('/accounts/xyz/details', {}), {
+    code: 'transient',
+  });
+  assert.deepEqual(
+    seen.map(({ status, code, reason }) => ({ status, code, reason })),
+    [{ status: 400, code: 'transient', reason: 'ASPSP_ERROR' }],
+  );
+});
+
+test('a 400 for anything else still latches for a person', async () => {
+  for (const body of [
+    JSON.stringify({ error: 'WRONG_REQUEST_PARAMETERS' }),
+    JSON.stringify({ error: 'aspsp error' }),
+    'ASPSP_ERROR',
+    '',
+  ]) {
+    const ask = requester(
+      'https://api.enablebanking.com',
+      0,
+      async () => new Response(body, { status: 400 }),
+    );
+    await assert.rejects(ask('/accounts/xyz/details', {}), { code: 'schema' });
+  }
+});
+
 test('a refusal whose body is not JSON is reported without a reason', async () => {
   const seen: { status?: number; code?: string; reason?: string }[] = [];
   const ask = requester(

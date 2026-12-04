@@ -1454,6 +1454,24 @@ it ships an unsettled purchase still waits for the bank.
 
 # Recent entries
 
+# A bank's own failure is retried instead of stopping the import — December 4, 2026
+
+Swedbank had imported nothing since 23 November. That morning the account
+details request came back as HTTP 400 with Enable Banking's code
+`ASPSP_ERROR` — the bank behind the aggregator failed — and the requester read
+every 4xx other than 401, 403 and 429 as `schema`, a permanent fault. The
+scheduler latched the connection, and every half-hour run after that skipped it
+for eleven days while the approval stayed valid.
+
+`src/connectors/http.ts` now treats a 4xx whose refusal code is `ASPSP_ERROR`
+as `transient`, exactly like a 5xx: retried an hour later, then three hours,
+then daily, never latched. A bank that keeps failing still reaches the Problems
+list once it has been silent too long. Every other 4xx still latches. Two tests
+in `test/import-runs.test.ts` hold both sides; `tsc` and that file's 23 tests
+pass locally. Implemented and tested; not yet released. The Swedbank latch
+from 23 November is still in place on the server and needs one press of
+"Retry import" on Bank connections — the release does not lift it.
+
 # A refused request now records the bank's own code — October 21, 2026
 
 Two Enable Banking connections latched for review on 20 and 21 October, each
